@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import axios from 'axios';
 import './index.css';
 
@@ -8,6 +8,15 @@ function App() {
   const [password, setPassword] = useState('');
   const [otp, setOtp] = useState('');
   const [errors, setErrors] = useState({ email: '', password: '', otp: '' });
+
+  useEffect(() => {
+    const token = localStorage.getItem('token');
+    const savedEmail = localStorage.getItem('email');
+    if (token && savedEmail) {
+      setEmail(savedEmail);
+      setStep('welcome');
+    }
+  }, []);
 
   const isValidEmail = (email) => {
     return /\S+@\S+\.\S+/.test(email);
@@ -53,6 +62,7 @@ function App() {
           password
         });
         localStorage.setItem('token', res.data.token);
+        localStorage.setItem('email', email);
         setStep('welcome');
       } catch (err) {
         if (err.response && err.response.status === 404) {
@@ -63,7 +73,7 @@ function App() {
         } else if (err.response && err.response.status === 400) {
            setErrors(prev => ({ ...prev, email: '* Invalid email or password' }));
         } else {
-          alert("Something went wrong. Is the server running?");
+           alert("Something went wrong. Is the server running?");
         }
       }
     }
@@ -83,6 +93,7 @@ function App() {
         otp
       });
       localStorage.setItem('token', res.data.token);
+      localStorage.setItem('email', email);
       setStep('welcome');
     } catch (err) {
       setErrors(prev => ({ ...prev, otp: '* Invalid or expired code' }));
@@ -153,6 +164,7 @@ function App() {
             className="login-btn"
             onClick={() => {
               localStorage.removeItem('token');
+              localStorage.removeItem('email');
               setStep('login');
               setPassword('');
               setOtp('');
